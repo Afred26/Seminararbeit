@@ -6,7 +6,8 @@
 //   MATLAB_ASM_Bausteine/doku/SPEC.md        Bestandsaufnahme Prototyp (Abschn. 1, 3.6),
 //                                            Abdeckung Folien (5), Varianten (7),
 //                                            offene Punkte (8), Änderungen je Phase (9-13)
-//   MATLAB_ASM_Bausteine/doku/VALIDIERUNG.md Ergebnisse V1-V8, Befunde 1-8
+//   MATLAB_ASM_Bausteine/doku/VALIDIERUNG.md Laufprotokoll Abschlussprüfung (Abschn. 0),
+//                                            Befunde Überarbeitung (2), frühere Befunde (7)
 //   MATLAB_ASM_Bausteine/doku/ANLEITUNG.md   Bedienoberfläche, Tests, Kompatibilität
 //   Prototyp V3: Google Drive „Seminararbeit 1/Prototyp“ (Readme.txt, START_ASM.m)
 // Abbildung: Bilder/Entstehung/asmapp_bedienoberflaeche.png
@@ -35,14 +36,16 @@ Das Simulationsprogramm, auf dem diese Arbeit aufbaut, ist nicht in einem Zug en
     [13.11.2026], [Phase 0], [Bestandsaufnahme des Prototyps, Spezifikation der Bausteinbibliothek, Machbarkeitstest der Luftspalt-Domäne],
     table.cell(rowspan: 5)[13.11. bis \ 23.11.2026],
     [Phase 1], [Gerüst: Ordnerstruktur, Bausteinkatalog, Bibliothek mit Platzhalterblöcken, Konventionen, erste Tests],
-    [Phase 2], [Motor: Luftspalt-Domäne, Stator, Luftspalt-Drehfeld, Käfigläufer, Baustein „ASM Standard“; Validierung gegen #acr("ESB") und Referenzmaschine],
+    [Phase 2], [Motor: Luftspalt-Domäne, Stator, Luftspalt-Drehfeld, Käfigläufer, Baustein „ASM Standard“; Vergleich mit #acr("ESB") und Referenzmaschine],
     [Phase 3], [Netz, Mechanik, Messgeräte und Referenzbausteine; Beispielmodelle für Hochlauf und Modellvergleich],
     [Phase 4], [Didaktik-Bausteine und Folienbilder; alle Lücken bei der Abdeckung der Folien 16--30 geschlossen],
     [Bedienoberfläche], [Anwendung ASMApp für Simulation und Auswertung ohne Simulink-Kenntnisse],
+    [26.11.2026], [Überarbeitung], [Programmcode auf Englisch, Simulation ohne Oberfläche, feste Definitionen der Kennzahlen, fachliche Testfälle, abschließende Prüfung des Gesamtstands],
   ),
 ) <tab:zeitplan>
 // TODO: Zeitangaben prüfen (abgeleitet aus Dateidaten im Drive-Ordner „Prototyp“,
-// Stand der SPEC.md und Commit vom 23.11.2026).
+// Stand der SPEC.md und Commit vom 23.11.2026; Überarbeitung: Commits 0d5d382 und 0b70caf
+// sowie VALIDIERUNG.md, Abschn. 2, alle vom 26.11.2026).
 
 == Ausgangslage und Zielsetzung <sec:ausgangslage>
 
@@ -160,7 +163,7 @@ Die Bibliothek umfasst 32 Bausteine in sechs Gruppen (@tab:bausteine). Neben den
   ),
 ) <tab:bausteine>
 
-Umgesetzt wurde die Bibliothek in vier Phasen (@tab:zeitplan): zuerst ein Gerüst aus Ordnerstruktur, Katalog und Platzhalterblöcken mit korrekten Anschlüssen und Masken, dann der Motor, danach Netz, Mechanik und Messgeräte und zuletzt die Didaktik-Bausteine. Jede Phase schloss mit automatisierten Tests ab, die in den folgenden Phasen weiterliefen. Abschließend kam die Bedienoberfläche hinzu. Bei Programmierung, Tests und Dokumentation wurde das KI-Werkzeug Claude Code eingesetzt; Art und Umfang der Nutzung sind in @KI angegeben. Spezifikation, Konventionen und Validierungsergebnisse liegen dem Programm als Dokumentation bei (Ordner `doku`).
+Umgesetzt wurde die Bibliothek in vier Phasen (@tab:zeitplan): zuerst ein Gerüst aus Ordnerstruktur, Katalog und Platzhalterblöcken mit korrekten Anschlüssen und Masken, dann der Motor, danach Netz, Mechanik und Messgeräte und zuletzt die Didaktik-Bausteine. Jede Phase schloss mit automatisierten Tests ab, die in den folgenden Phasen weiterliefen. Danach kam die Bedienoberfläche hinzu. In einer abschließenden Überarbeitung wurde der Programmcode einheitlich auf Englisch umgestellt, während alles, was der Anwender sieht, deutsch blieb. Außerdem lassen sich Simulationen seitdem auch ohne Oberfläche über eine Funktion mit vollständigem Parametersatz starten, die Kennzahlen des Hochlaufs und des Laststoßes sind fest definiert, und fachliche Testfälle mit Sollwert und Toleranz ergänzen die automatisierten Tests (@sec:stand). Bei Programmierung, Tests und Dokumentation wurde das KI-Werkzeug Claude Code eingesetzt; Art und Umfang der Nutzung sind in @KI angegeben. Spezifikation, Konventionen und Prüfergebnisse liegen dem Programm als Dokumentation bei (Ordner `doku`).
 
 == Wesentliche Entwurfsentscheidungen <sec:entscheidungen>
 
@@ -203,17 +206,17 @@ Unstimmigkeiten in den Unterlagen werden dokumentiert, nicht stillschweigend kor
 
 === Numerische Robustheit <sec:entsch-numerik>
 
-Drei Befunde aus der Validierung haben den inneren Aufbau der Bausteine geprägt:
+Drei Befunde aus den Modellprüfungen haben den inneren Aufbau der Bausteine geprägt:
 
 - *Rotorgleichung im rotorfesten System.* In der ersten Fassung wurde die Rotorspannungsgleichung statorfest gelöst. Das Trapezverfahren des Solvers `ode23t` verfälscht die Frequenz einer 50-Hz-Schwingung bei der Schrittweite $h$ um etwa $(omega_1 h)^2 slash 12 approx 8 dot 10^(-5)$. Dieser Fehler wirkt direkt auf die Schlupffrequenz und wird mit $1 slash s$ verstärkt: Bei $s = 0","02$ war das Moment um 0,44~% zu groß, die Leerlaufdrehzahl lag bei 1500,1 statt $1500 thin "min"^(-1)$. Seitdem löst der Käfigläufer seine Gleichung intern rotorfest; das ist mathematisch gleichwertig und senkt die Abweichung vom Ersatzschaltbild auf etwa 0,02~% (im Stillstand 0,06~%), die Leerlaufdrehzahl beträgt exakt $1500 thin "min"^(-1)$.
 - *Ereignisfreie Gleichungen.* Funktionen wie `atan2` in den Simscape-Gleichungen lösten Nulldurchgangsereignisse aus, nach denen der Solver neu initialisiert. Daran scheiterte die Referenzmaschine: Im Vergleichsmodell blieb die Simulation bei $t = 10","4 thin "ms"$ stehen. Seitdem enthalten die Simscape-Gleichungen der Bibliothek keine Sprünge und keine Fallunterscheidungen über Variablen; Vorzeichen werden mit $tanh$ geglättet, Winkel in Simulink berechnet.
-- *Mittelwerte in Simulink.* Effektivwerte und gleitende Leistungsmittelwerte benötigten in Simscape sehr viel Speicher für den Verlauf. Sie werden deshalb in Simulink gebildet; die Rechenzeit einer Prüfschaltung sank dadurch von über zwei Minuten auf 2,8~s.
+- *Mittelwerte in Simulink.* Effektivwerte und gleitende Leistungsmittelwerte benötigten in Simscape sehr viel Speicher für den Verlauf. Sie werden deshalb in Simulink gebildet.
 
 === Lauffähigkeit und Wartbarkeit <sec:entsch-wartung>
 
 Die Rechenkerne der Didaktik-Bausteine sind als MATLAB-System-Objekte mit interpretierter Ausführung umgesetzt. Damit braucht die Bibliothek keinen C-Compiler und kann, wie schon der Prototyp, auch in MATLAB Online und auf Laborrechnern genutzt werden.
 
-Einzige Quelle für Anschlüsse, Maskenparameter, Wertebereiche und Hilfetexte aller Bausteine ist ein Bausteinkatalog in Form einer MATLAB-Funktion. Ein Skript erzeugt daraus die Simulink-Bibliothek, und die Tests prüfen die Bibliothek gegen den Katalog. Die Bibliotheksdateien werden nie von Hand bearbeitet. Das hat einen praktischen Grund: Simulink-Dateien aus R2026b lassen sich in älteren Versionen nicht öffnen, dort werden Bibliothek und Beispielmodelle einfach aus den Quellen neu erzeugt.
+Einzige Quelle für Anschlüsse, Maskenparameter, Wertebereiche und Hilfetexte aller Bausteine ist ein Bausteinkatalog in Form einer MATLAB-Funktion. Ein Skript erzeugt daraus die Simulink-Bibliothek, und die Tests prüfen die Bibliothek gegen den Katalog. Die Bibliotheksdateien werden nie von Hand bearbeitet. Das hat auch einen praktischen Grund: Simulink-Dateien aus R2026b lassen sich in älteren Versionen nicht öffnen. Vorgesehen ist deshalb, Bibliothek und Beispielmodelle dort aus den Quellen neu zu erzeugen; erprobt ist dieser Weg bisher nicht (@sec:stand).
 
 === Bedienoberfläche <sec:entsch-app>
 
@@ -230,7 +233,7 @@ Alle Zahlenwerte gehören zu einem fiktiven vierpoligen 4-kW-Normmotor und sind 
 
 == Aktueller Stand und offene Punkte <sec:stand>
 
-Zum Stand dieser Arbeit umfasst das Programm die Bibliothek mit 32 Bausteinen, vier Beispielmodelle, die Bedienoberfläche und 64 automatisierte Tests, davon zehn für die Bedienoberfläche. Alle Validierungsprüfungen liegen innerhalb ihrer Kriterien, und die in @sec:grenzen genannten Lücken bei den Folien 16 bis 30 sind geschlossen. Entwickelt und getestet wurde mit MATLAB R2026b.
+Zum Stand dieser Arbeit umfasst das Programm die Bibliothek mit 32 Bausteinen, sechs Beispielmodelle, die Bedienoberfläche und 96 automatisierte Tests, davon zehn für die Bedienoberfläche. Ein Teil dieser Tests vergleicht das Motormodell mit dem #acr("ESB") und der Referenzmaschine aus Simscape Electrical. Hinzu kommen 16 fachliche Prüfungen, die Ergebnisse der Leiterschleife, des Hochlaufs nach Kloss und des dynamischen Motormodells mit analytisch berechneten Sollwerten vergleichen. Im abschließenden Prüflauf bestanden alle 96 Tests und alle 16 fachlichen Prüfungen; drei weitere Größen werden nur zur Information ausgegeben. Diese Vergleiche sind Konsistenzprüfungen des Modells und keine experimentelle Validierung, da keine Messungen an einem realen Motor vorliegen. Die in @sec:grenzen genannten Lücken bei den Folien 16 bis 30 sind geschlossen. Entwickelt und getestet wurde mit MATLAB R2026b.
 
 Offen sind derzeit folgende Punkte:
 
