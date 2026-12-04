@@ -13,7 +13,7 @@
   at-university: true, // if true the company name on the title page and the confidentiality statement are hidden
   bibliography: bibliography("Zusatz/zotero.bib"),
   city: "Mannheim", // TODO: Ort der Unterschrift (steht in der Selbstständigkeitserklärung)
-  date: datetime(year: 2026, month: 11, day: 25), // TODO: Abgabedatum (Titelblatt und Selbstständigkeitserklärung)
+  date: datetime(year: 2027, month: 1, day: 4), // Abgabedatum (Titelblatt und Selbstständigkeitserklärung)
   language: "de", // en, de
   ki-anmerkung-content: include "Anmerkung KI.typ",
   // Wortlaut nach DHBW-Leitlinien Technik (10.11.2025), Kap. 4.4, inkl. Zusatz zur KI-Nutzung
@@ -44,6 +44,4 @@
 #include "Texte/Grundlagen.typ"
 
 #include "Texte/Entstehung.typ"
-
-#include "Texte/lorem_ipsum.typ"
 
